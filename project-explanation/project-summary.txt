@@ -1,0 +1,42 @@
+Project
+--------
+
+# we have 3 services (stateless) and database (stateful)
+---------------------------------------------------------
+1- Authentication Service --> (written by go language) --> used to do sign-up and login for the client
+
+2- MySQL_DB --> used to store and save user's data
+
+3- Weather-Client Service --> (written by python language) --> used to get weather's data through api called Open WeatherAPI, this api is on rapidapi.com platform.
+when i login and subscribe to this api, it gives me a key to integrate it into my weather app.
+so Weather-Client Service send a request with city name to Open WeatherAPI and he gives me the real-time weather for this city
+
+4- Graphical User Interface Service --> (written by JavaScript, HTML, CSS languages and NodeJS used as runtime environment) --> used to display or show sign-up page,
+sign-in page, icons, and search box for client in a simple graphical user interface, so user can interact with it.
+this interface only responsible to display data on screen, graphical user interface communicate with authentication service to authenticate the users or sign-up them.
+when you enter the city name he takes the city name and send it to Weather-Client Service that it's role to communicate with Open WeatherAPI to get the real-time weather 
+and then Weather-Client Service send the weather data back to Graphical User Interface Service 
+to display it in a graphical way so users can know the weather and interact with the application
+ 
+
+# idea of the project (Weather Application)
+-------------------------------------------
+
+I recently built and deployed a microservices weather application designed to give users real-time updates on weather conditions for any city worldwide.
+
+How it Works, The app features a simple search interface where users can enter a city name to get instant results. To power this, I integrated the Open WeatherAPI through the RapidAPI platform.
+
+- Key Implementation Steps:
+
+API Integration: I set up an account on RapidAPI and subscribed to the WeatherAPI service to access their data.
+
+Authentication: I used a unique API key provided by the platform to authenticate requests from my application.
+
+Data Fetching: I configured the app to send requests to the API and process the JSON response to display accurate temperature and weather status.
+
+Deployment: The application was successfully deployed with the API integrated, ensuring that the live environment connects seamlessly to fetch real-time data.
+
+# after you finish the project
+-------------------------------
+Don't forget to put your local domain name (weatherapp.local) to translate your node (machine) IP in file /etc/hosts
+EX: 192.168.190.130    weatherapp.local

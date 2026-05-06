@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql-db                    # Name of the StatefulSet that will manage the MySQL pods for example mysql-db-0, mysql-db-1, etc.
+spec:
+  serviceName: "headless-service"   # Reference to the headless service that will manage the network identity of the pods that identified by the selector "app: mysql" in headless-service.yml that will route traffic to the MySQL pods
+  replicas: 1                       # Number of MySQL instances (pods) to run
+  selector:
+    matchLabels:
+      app: mysql             # StatefulSet will manage any Pods that have this label
+  template:
+    metadata:
+      labels:
+        app: mysql             # Label of the pods (must match the selector of the StatefulSet that will manage these pods)
+    spec:
+        containers:
+        - name: mysql-container
+          image: mysql:latest   
+          ports:
+            - containerPort: 3306   # Expose the MySQL port inside the container (3306 is the default MySQL port)
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: root-password
+
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+
+          volumeMounts:
+            - name: mysql-persistent-storage
+              mountPath: /var/lib/mysql           # Mount the PersistentVolume at this path inside the container (MySQL data directory)
+
+  volumeClaimTemplates:
+    - metadata:  
+        name: mysql-persistent-storage   # Name of the PersistentVolumeClaim template that will be used to create a PersistentVolume for each MySQL pod
+      spec:
+        accessModes: ["ReadWriteOnce"]   # Access mode for the PersistentVolume (only one pod can read/write to it at a time)
+        resources:
+          requests:
+            storage: 10Gi                   # Amount of storage requested for each PersistentVolume (10Gi in this case)
+        storageClassName: standard         # Storage class to use for the PersistentVolume (must match the storage class available in the cluster)

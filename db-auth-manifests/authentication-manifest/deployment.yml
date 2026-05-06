@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weatherapp-auth
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: weatherapp-auth
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: weatherapp-auth
+    spec:
+      containers:
+        - name: weatherapp-auth
+          image: zeyadelnashashky/auth-service:v1   # Use the image of the authentication service that you have built and pushed to your container registry (e.g. Docker Hub)
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080              # Expose the application port inside the container (8080 in this case)
+          env:
+            - name: DB_HOST
+              value: headless-service          # Use the headless service to connect to the MySQL pods
+            - name: DB_USER
+              value: zoz                       # Database user, stored in mysql-secret 
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: auth-password         # Database password for the user, stored in mysql-secret with key = auth-password
+            - name: DB_NAME
+              value: weatherapp
+            - name: DB_PORT
+              value: "3306"                  # MySQL default port
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: secret-key            # Secret key for authentication, stored in mysql-secret with key = secret-key
